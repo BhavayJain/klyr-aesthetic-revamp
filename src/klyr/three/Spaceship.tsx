@@ -44,7 +44,9 @@ export function Spaceship() {
   useFrame(() => {
     const t = S.reduced ? 0 : S.time;
     if (root.current) {
-      root.current.position.set(-6.4 + Math.sin(t * 0.25) * 0.35, 4.7 + Math.sin(t * 0.55) * 0.22, -5);
+      // pull the ship in towards the centre on portrait screens so it stays in frame
+    const sx = -6.4 * THREE.MathUtils.clamp(S.aspect / 1.3, 0.5, 1);
+    root.current.position.set(sx + Math.sin(t * 0.25) * 0.35, 4.7 + Math.sin(t * 0.55) * 0.22, -5);
       root.current.rotation.z = -1.2 + Math.sin(t * 0.4) * 0.06;
     }
     if (spin.current) spin.current.rotation.y = t * 0.35;

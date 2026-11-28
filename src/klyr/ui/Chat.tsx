@@ -80,7 +80,8 @@ export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => 
   }, [msgs, typing]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    // on touch devices don't auto-focus: it would pop the keyboard over the chat on open
+    if (open && !window.matchMedia('(pointer: coarse)').matches) inputRef.current?.focus();
   }, [open]);
 
   const send = (value: string) => {
@@ -104,7 +105,7 @@ export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => 
 
   return (
     <div data-ev-id="ev_c4a7b1e902"
-    className="fixed bottom-24 right-4 z-50 flex h-[min(460px,70vh)] w-[min(360px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl border border-white/10 bg-black/75 font-mono text-[#E7EBF1] shadow-[0_20px_60px_#00000099] backdrop-blur-md"
+    className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-3 right-3 z-50 flex h-[min(520px,72dvh)] flex-col sm:bottom-24 sm:left-auto sm:right-4 sm:h-[min(460px,70dvh)] sm:w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-xl border border-white/10 bg-black/75 font-mono text-[#E7EBF1] shadow-[0_20px_60px_#00000099] backdrop-blur-md"
     role="dialog"
     aria-label="Chat with KLYRO">
       <div data-ev-id="ev_d5b8c2fa13" className="flex items-center justify-between border-b border-white/10 px-4 py-3">
@@ -118,13 +119,13 @@ export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => 
         <button data-ev-id="ev_3b1e285079"
         type="button"
         aria-label="Close chat"
-        className="cursor-pointer p-1 text-white/60 transition-colors hover:text-white"
+        className="cursor-pointer p-2 text-white/60 transition-colors hover:text-white sm:p-1"
         onClick={() => setStore({ chatOpen: false })}>
           <X data-ev-id="ev_4c2f39618a" size={16} />
         </button>
       </div>
 
-      <div data-ev-id="ev_5d304a729b" ref={listRef} data-lenis-prevent className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-4">
+      <div data-ev-id="ev_5d304a729b" ref={listRef} data-lenis-prevent className="flex flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-4">
         {msgs.map((m, i) =>
         <div data-ev-id="ev_6e415b83ac"
         key={i}
@@ -133,7 +134,7 @@ export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => 
             {m.slug &&
           <button data-ev-id="ev_7f526c94bd"
           type="button"
-          className="mt-2 block cursor-pointer text-[10px] tracking-[0.18em] text-[#5FE3EE] hover:underline"
+          className="mt-2 block cursor-pointer touch-manipulation pointer-coarse:py-2 text-[10px] tracking-[0.18em] text-[#5FE3EE] hover:underline"
           onClick={() => {
             setStore({ chatOpen: false });
             onOpenIngredient(m.slug!);
@@ -157,7 +158,7 @@ export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => 
         <button data-ev-id="ev_b396a0d8f1"
         key={s}
         type="button"
-        className="cursor-pointer rounded-md border border-white/15 px-2 py-1 text-[10px] tracking-[0.06em] text-white/75 transition-colors hover:border-[#5FE3EE] hover:text-white"
+        className="cursor-pointer rounded-md border border-white/15 px-2.5 py-1.5 text-[11px] sm:px-2 sm:py-1 sm:text-[10px] tracking-[0.06em] text-white/75 transition-colors hover:border-[#5FE3EE] hover:text-white"
         onClick={() => send(s)}>
             {s}
           </button>
@@ -171,11 +172,11 @@ export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => 
         onChange={(e) => setText(e.target.value)}
         placeholder="Ask KLYRO anything…"
         aria-label="Message"
-        className="min-w-0 flex-1 bg-transparent px-1 py-1.5 text-[12px] text-white placeholder:text-white/35 focus:outline-none" />
+        className="min-w-0 flex-1 bg-transparent px-1 py-1.5 text-[16px] text-white placeholder:text-white/35 sm:text-[12px] focus:outline-none" />
         <button data-ev-id="ev_e6c9d30bc4"
         type="submit"
         aria-label="Send"
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-[#5FE3EE] text-black transition-opacity hover:opacity-80 disabled:opacity-40"
+        className="flex h-10 w-10 shrink-0 cursor-pointer items-center sm:h-8 sm:w-8 justify-center rounded-md bg-[#5FE3EE] text-black transition-opacity hover:opacity-80 disabled:opacity-40"
         disabled={!text.trim() || typing}>
           <Send data-ev-id="ev_f7dae41cd5" size={14} />
         </button>

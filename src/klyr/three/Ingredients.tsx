@@ -31,7 +31,7 @@ function DropHUD({ ing, onOpen, visible }: {ing: Ingredient;onOpen: (slug: strin
     <Html center zIndexRange={[20, 0]} wrapperClass="pointer-events-none">
 			<div data-ev-id="ev_4f0a89c002"
       aria-hidden={!visible}
-      className={`relative w-[220px] -translate-y-[160px] text-left font-mono text-[#F1EADB] transition-opacity duration-500 sm:w-[300px] sm:-translate-y-[190px] ${visible ? 'opacity-100' : 'invisible opacity-0'}`}>
+      className={`relative w-[min(220px,calc(100vw-56px))] -translate-y-[160px] text-left font-mono text-[#F1EADB] transition-opacity duration-500 sm:w-[300px] sm:-translate-y-[190px] ${visible ? 'opacity-100' : 'invisible opacity-0'}`}>
         
 				<span data-ev-id="ev_40cb1eaaa2" className="absolute -left-[26px] top-[14px] h-px w-5 bg-[#E6D6B8]/40" />
 				<span data-ev-id="ev_c31c5d6d3c" className="absolute -left-3.5 -top-2 size-2.5 border-l border-t border-[#E6D6B8]/50" />
@@ -43,7 +43,7 @@ function DropHUD({ ing, onOpen, visible }: {ing: Ingredient;onOpen: (slug: strin
 				<button data-ev-id="ev_dc0715946c"
         type="button"
         tabIndex={visible ? 0 : -1}
-        className={`frost-btn ${visible ? 'pointer-events-auto' : 'pointer-events-none'} mt-2.5 inline-block cursor-pointer px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-[#F1EADB]`}
+        className={`frost-btn ${visible ? 'pointer-events-auto' : 'pointer-events-none'} mt-2.5 inline-block cursor-pointer touch-manipulation px-3 py-1.5 pointer-coarse:px-4 pointer-coarse:py-3 font-mono text-[10px] tracking-[0.2em] text-[#F1EADB]`}
         onClick={(e) => {
           e.stopPropagation();
           onOpen(ing.slug);
@@ -139,6 +139,7 @@ function WaterDrop({ ing, index, position, active, onOpen }: DropProps) {
         geometry={geo}
         onClick={(e) => {
           e.stopPropagation();
+          if (e.delta > 10) return;
           onOpen(ing.slug);
         }}
         onPointerOver={() => document.body.style.cursor = 'pointer'}

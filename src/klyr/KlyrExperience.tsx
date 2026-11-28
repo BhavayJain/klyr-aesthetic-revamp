@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import { PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { Scene } from './three/Scene';
 import { S } from './shared';
@@ -35,6 +37,9 @@ export function KlyrExperience() {
   const setStore = useKlyrStore((st) => st.set);
   const sceneIndex = useKlyrStore((st) => st.sceneIndex);
   const overlaySlug = useKlyrStore((st) => st.overlaySlug);
+  const lit = useKlyrStore((st) => st.lit);
+  const [dprMax, setDprMax] = useState(1.75);
+  const dprBase = useRef(1.75);
   const lenisRef = useRef<Lenis | null>(null);
   const faderRef = useRef<HTMLDivElement>(null);
 
@@ -43,8 +48,22 @@ export function KlyrExperience() {
 
   useEffect(() => {
     S.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    S.isMobile = window.innerWidth < 768;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const update = () => {
+      S.isMobile = window.innerWidth < 768 || coarse && Math.min(window.innerWidth, window.innerHeight) < 820;
+      S.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    };
+    update();
+    // full quality on every device; only the pixel-ratio ceiling follows the hardware
+    dprBase.current = S.isMobile ? 1.5 : 1.75;
+    setDprMax(dprBase.current);
     setWebgl(hasWebGL());
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
   }, []);
 
   // scroll engine + per-frame DOM sync
@@ -149,6 +168,8 @@ export function KlyrExperience() {
   // pointer parallax
   useEffect(() => {
     const move = (e: PointerEvent) => {
+      // touch drags are scrolling, not parallax
+      if (e.pointerType !== 'mouse') return;
       S.mouse.set(e.clientX / window.innerWidth * 2 - 1, e.clientY / window.innerHeight * 2 - 1);
     };
     window.addEventListener('pointermove', move);
@@ -159,19 +180,24 @@ export function KlyrExperience() {
 
   return (
     <>
-			<div data-ev-id="ev_4cfe9b491d" style={{ height: '1000vh' }} aria-hidden="true" />
+			<div data-ev-id="ev_4cfe9b491d" className="klyr-track" aria-hidden="true" />
 			<div data-ev-id="ev_52953005c2"
       className="fixed inset-0 z-0 bg-black"
-      style={{ touchAction: 'pan-y' }}>
+      style={{ touchAction: lit ? 'pan-y' : 'none' }}>
         
 				{webgl &&
         <Canvas
-          dpr={[1, S.isMobile ? 1.5 : 1.75]}
+          dpr={[1, dprMax]}
           gl={{ antialias: !S.isMobile, powerPreference: 'high-performance' }}
           camera={{ fov: 42, near: 0.1, far: 900, position: [0, 2.7, 13.5] }}
           onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => setStore({ ready: true })))}>
           
-						<Scene onOpenIngredient={openIngredient} />
+						<PerformanceMonitor
+            flipflops={3}
+            onDecline={() => setDprMax((m) => Math.max(1.25, m - 0.25))}
+            onIncline={() => setDprMax((m) => Math.min(dprBase.current, m + 0.25))}>
+							<Scene onOpenIngredient={openIngredient} />
+						</PerformanceMonitor>
 					</Canvas>
         }
 				<div data-ev-id="ev_90a5c160f9" ref={faderRef} className="klyr-flash pointer-events-none fixed inset-0 z-30 opacity-0" />

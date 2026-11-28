@@ -29,7 +29,8 @@ export function Overlay({ onClose }: {onClose: () => void;}) {
       onClick={onClose}>
         
 					<motion.div data-ev-id="ev_a417b96454"
-        className="frost-panel relative max-h-[calc(100dvh-80px)] w-[min(640px,calc(100vw-32px))] overflow-y-auto p-[clamp(22px,4vw,44px)] font-mono text-[#E7EBF1]"
+        data-lenis-prevent
+        className="frost-panel relative max-h-[calc(100dvh-80px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] w-[min(640px,calc(100vw-32px))] overflow-y-auto overscroll-contain p-[clamp(22px,4vw,44px)] font-mono text-[#E7EBF1]"
         initial={{ y: 26, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 12, opacity: 0 }}
@@ -46,7 +47,7 @@ export function Overlay({ onClose }: {onClose: () => void;}) {
 							<span data-ev-id="ev_4853e43a64" className="text-[9px] tracking-[0.2em] text-white/55">{String(idx + 1).padStart(2, '0')} / 07</span>
 							<button data-ev-id="ev_c62cfafe87"
             type="button"
-            className="cursor-pointer py-1 font-mono text-[11px] tracking-[0.14em] text-[#E7EBF1] hover:opacity-60 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+            className="cursor-pointer touch-manipulation py-1 pointer-coarse:-my-2 pointer-coarse:py-3 pointer-coarse:pl-3 font-mono text-[11px] tracking-[0.14em] text-[#E7EBF1] hover:opacity-60 active:opacity-60 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70"
             onClick={onClose}
             autoFocus>
               
@@ -73,7 +74,7 @@ export function Overlay({ onClose }: {onClose: () => void;}) {
 						</div>
 						<div data-ev-id="ev_0330ebcf94" className="my-4 h-px bg-gradient-to-r from-white/40 via-[var(--klyr-accent)]/60 to-transparent" />
 						<p data-ev-id="ev_2ec15d1464" className="text-[9px] tracking-[0.16em] text-white/40">
-							ESC TO CLOSE — /ingredient/{ing.slug} — {ing.code}
+							<span data-ev-id="ev_ov_esc_hint" className="pointer-coarse:hidden">ESC TO CLOSE — </span>/ingredient/{ing.slug} — {ing.code}
 						</p>
 					</motion.div>
 				</motion.div>

@@ -18,6 +18,9 @@ export const S = {
 	overlayOpen: false,
 	reduced: false,
 	isMobile: false,
+	coarse: false,
+	// viewport aspect (width / height), kept live for responsive framing
+	aspect: 16 / 9,
 	// pull-cord bulb
 	litOn: false,
 	litStart: 0,

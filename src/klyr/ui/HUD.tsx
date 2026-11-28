@@ -7,12 +7,13 @@ import { sound } from '../sound';
 import { lightUp } from '../bulb';
 
 const PROMPTS = ['Scroll down to discover', '///', 'Click a drop to explore', '///', 'Scroll to loop back'];
+const TOUCH_PROMPTS = ['Swipe up to discover', '///', 'Tap a drop to explore', '///', 'Swipe to loop back'];
 
 const corner = 'absolute p-[clamp(16px,2.6vw,34px)]';
-const small = 'text-[10px] leading-[1.7] tracking-[0.08em] text-[#E7EBF1]/85';
-const label = 'mb-1.5 text-[10px] tracking-[0.22em] text-white/50';
+const small = 'text-[10px] leading-[1.7] tracking-[0.08em] text-[#E7EBF1]/85 2xl:text-[12px]';
+const label = 'mb-1.5 text-[10px] tracking-[0.22em] text-white/50 2xl:text-[12px]';
 const btn =
-'pointer-events-auto cursor-pointer bg-transparent py-1 font-mono text-[11px] tracking-[0.14em] text-[#E7EBF1] transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70';
+'pointer-events-auto cursor-pointer touch-manipulation bg-transparent py-1 pointer-coarse:py-2 font-mono text-[11px] 2xl:text-[13px] tracking-[0.14em] text-[#E7EBF1] transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70';
 
 export function HUD() {
   const ready = useKlyrStore((st) => st.ready);
@@ -27,9 +28,14 @@ export function HUD() {
   const chatOpen = useKlyrStore((st) => st.chatOpen);
   const setStore = useKlyrStore((st) => st.set);
   const [linkIdx, setLinkIdx] = useState(0);
+  const [touch, setTouch] = useState(false);
+
+  useEffect(() => {
+    setTouch(window.matchMedia('(pointer: coarse)').matches);
+  }, []);
 
   const dark = sceneIndex === 0 && !lit;
-  const prompt = useScramble(dark ? 'Pull the cord to switch on the light' : PROMPTS[sceneIndex] || '');
+  const prompt = useScramble(dark ? 'Pull the cord to switch on the light' : (touch ? (PROMPTS[sceneIndex] || '').replace('Click', 'Tap').replace('Scroll', 'Swipe') : PROMPTS[sceneIndex] || ''));
   const manifesto = useScramble(ready ? MANIFESTO : '');
   const counter = useScramble(sceneIndex === 2 ? `${String(ingredientIndex + 1).padStart(2, '0')} / 07` : '');
   const flavorName = FLAVORS[flavor].name;
@@ -49,10 +55,18 @@ export function HUD() {
 
   return (
     <div data-ev-id="ev_53ce950406"
-    className="pointer-events-none fixed inset-0 z-40 font-mono text-[#E7EBF1] transition-opacity duration-500"
-    style={{ opacity: overlayOpen ? 0.2 : 1 }}>
-      
-			<div data-ev-id="ev_1f887d93ee" className={`${corner} left-0 top-0`}>
+    className="pointer-events-none fixed z-40 font-mono text-[#E7EBF1] transition-opacity duration-500"
+    style={{
+      opacity: overlayOpen ? 0.2 : 1,
+      top: 'env(safe-area-inset-top, 0px)',
+      right: 'env(safe-area-inset-right, 0px)',
+      bottom: 'env(safe-area-inset-bottom, 0px)',
+      left: 'env(safe-area-inset-left, 0px)'
+    }}>
+      <div data-ev-id="ev_hud_safe01"
+      className="absolute"
+      style={{ top: 'env(safe-area-inset-top)', right: 'env(safe-area-inset-right)', bottom: 'env(safe-area-inset-bottom)', left: 'env(safe-area-inset-left)' }}>
+			<div data-ev-id="ev_1f887d93ee" className={`${corner} left-0 top-0 max-w-[46vw] sm:max-w-none`}>
 				<div data-ev-id="ev_99de2d8817" className="ice-text pointer-events-auto select-none font-display text-[clamp(22px,2.6vw,34px)] leading-none tracking-[0.08em]">
 					KLYR
 				</div>
@@ -63,14 +77,14 @@ export function HUD() {
 				</div>
 			</div>
 
-			<div data-ev-id="ev_97cc660298" className={`${corner} right-0 top-0 max-w-[220px] text-right sm:max-w-[320px]`}>
+			<div data-ev-id="ev_97cc660298" className={`${corner} right-0 top-0 max-w-[min(220px,52vw)] text-right sm:max-w-[320px] 2xl:max-w-[400px]`}>
 				<div data-ev-id="ev_9a721cf3fc" className={label}>{'////// Manifesto'}</div>
 				<div data-ev-id="ev_19ab197bae" className={`${small} text-pretty`}>{manifesto}</div>
 				<div data-ev-id="ev_54157f910f" className="mt-3 ml-auto h-px w-24 bg-gradient-to-l from-white/50 via-[var(--klyr-accent)] to-transparent" />
 				<div data-ev-id="ev_77edead1a0" className={`${small} mt-2 text-white/45`}>EST. 2026 — 46.8182° N</div>
 			</div>
 
-			<div data-ev-id="ev_71c9c0eddc" className={`${corner} bottom-0 left-0`}>
+			<div data-ev-id="ev_71c9c0eddc" className={`${corner} bottom-0 left-0 max-w-[56vw] sm:max-w-none`}>
 				<div data-ev-id="ev_39ffba731b" className={`${small} mb-1.5`}>
 					{prompt} {sceneIndex === 0 && <span data-ev-id="ev_6da6fb4fbd" aria-hidden>↓</span>}
 				</div>
@@ -79,7 +93,7 @@ export function HUD() {
 						[ PULL THE CORD ]
 					</button>
         }
-				{sceneIndex === 0 && lit && <div data-ev-id="ev_2cf7e40862" className={`${small} mb-1.5 text-white/45`}>Say hi to KLYRO, click the robot to chat</div>}
+				{sceneIndex === 0 && lit && <div data-ev-id="ev_2cf7e40862" className={`${small} mb-1.5 text-white/45`}>Say hi to KLYRO, {touch ? 'tap' : 'click'} the robot to chat</div>}
 				<div data-ev-id="ev_f59816bdd8" className="my-2 h-px w-24 bg-gradient-to-r from-white/50 via-[var(--klyr-accent)] to-transparent" />
 				<button data-ev-id="ev_6f542ff516" type="button" className={`${btn} block`} onClick={toggleSound} aria-pressed={soundOn}>
 					[ SOUND: {soundOn ? 'ON' : 'OFF'} ]
@@ -91,7 +105,7 @@ export function HUD() {
         }
 			</div>
 
-			<div data-ev-id="ev_bd17510abd" className={`${corner} bottom-0 right-0 text-right`}>
+			<div data-ev-id="ev_bd17510abd" className={`${corner} bottom-0 right-0 max-w-[42vw] text-right sm:max-w-none`}>
 				{sceneIndex === 2 ?
         <>
 						<div data-ev-id="ev_4c794cf579" className={`${label} text-[var(--klyr-accent)]`}>{INGREDIENTS[ingredientIndex]?.tag || ''}</div>
@@ -110,7 +124,7 @@ export function HUD() {
 			</div>
 
 			{sceneIndex === 4 &&
-      <div data-ev-id="ev_1b48f3bbf9" className={`${corner} bottom-0 left-1/2 -translate-x-1/2 pb-7 text-center`}>
+      <div data-ev-id="ev_1b48f3bbf9" className={`${corner} bottom-[150px] left-1/2 w-max max-w-[calc(100%-16px)] -translate-x-1/2 pb-7 text-center md:bottom-0`}>
 					<div data-ev-id="ev_299da68d0c" className="frost-panel pointer-events-auto flex items-center gap-1 px-3 py-1.5">
 						<button data-ev-id="ev_9c1efc5b3f"
           type="button"
@@ -145,6 +159,7 @@ export function HUD() {
 					</button>
 				</div>
       }
+      </div>
 		</div>);
 
 }

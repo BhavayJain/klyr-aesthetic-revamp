@@ -107,6 +107,7 @@ export function Robot() {
       position={[0, 1, 0]}
       onClick={(e) => {
         e.stopPropagation();
+        if (e.delta > 10) return;
         setStore({ chatOpen: true });
       }}
       onPointerOver={() => document.body.style.cursor = 'pointer'}

@@ -117,8 +117,20 @@ export function Scene({ onOpenIngredient }: {onOpenIngredient: (slug: string) =>
     };
   }, [scene, gl, bg]);
 
-  useFrame((_, dtRaw) => {
+  useFrame((state, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05);
+
+    // responsive framing: on narrow / portrait screens widen the vertical FOV so the
+    // horizontal composition (bottle, robot, spaceship, drops) stays the same as desktop
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    S.aspect = aspect;
+    const cam = camera as THREE.PerspectiveCamera;
+    const REF = 1.3;
+    const fov = aspect >= REF ? 42 : Math.min(66, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(21)) * REF / aspect)));
+    if (Math.abs(cam.fov - fov) > 0.01) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
     S.time += dt;
     S.accent.lerp(S.accentTarget, 1 - Math.exp(-3 * dt));
 

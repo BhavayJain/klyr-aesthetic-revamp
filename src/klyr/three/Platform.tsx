@@ -187,7 +187,7 @@ export function Platform() {
 			</points>
 			<mesh data-ev-id="ev_3173f9e20a"
       position={[0, 2.2, 0]}
-      onPointerOver={tryToggle}
+      onPointerOver={(e) => {if (e.pointerType === 'mouse') tryToggle();}}
       onClick={tryToggle}
       onPointerOut={() => document.body.style.cursor = 'auto'}>
         

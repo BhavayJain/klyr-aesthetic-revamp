@@ -34,6 +34,21 @@
 html {
 	scrollbar-width: none;
 	background: #08070a;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overscroll-behavior: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	overflow-x: hidden;
+	overscroll-behavior: none;
+}
+
+/* scroll track: small-viewport units stop mobile URL-bar resizes from jumping the scroll */
+.klyr-track {
+	height: 1000vh;
+	height: 1000svh;
 }
 
 html::-webkit-scrollbar,
@@ -44,6 +59,21 @@ body::-webkit-scrollbar {
 body {
 	background: #08070a;
 	color: #f1eadb;
+	overflow-x: hidden;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* cross-device: no rubber-band / pull-to-refresh fighting the scroll loop, no font inflation on rotate */
+html {
+	overscroll-behavior: none;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+canvas {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
 }
 
 ::selection {
@@ -92,10 +122,17 @@ html {
 		background 0.3s;
 }
 
-.frost-btn:hover {
+@media (hover: hover) {
+	.frost-btn:hover {
+		background: #f1eadb1a;
+		border-color: var(--klyr-accent);
+		box-shadow: 0 0 20px -4px var(--klyr-accent);
+	}
+}
+
+.frost-btn:active {
 	background: #f1eadb1a;
 	border-color: var(--klyr-accent);
-	box-shadow: 0 0 20px -4px var(--klyr-accent);
 }
 
 .frost-btn:focus-visible {

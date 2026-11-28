@@ -14,7 +14,7 @@ export function getAppHead(): AppHead {
 	return {
 		meta: [
 			{ charSet: 'utf-8' },
-			{ name: 'viewport', content: 'width=device-width, initial-scale=1' },
+			{ name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
 			{ title: 'KLYR — Functional Hydration' },
 			{ name: 'description', content: 'KLYR is functional water for people who think, train and ship. Hydrate. Focus. Perform.' },
 			{ name: 'author', content: 'KLYR' },
