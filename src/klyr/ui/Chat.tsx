@@ -1,0 +1,185 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Send, X } from 'lucide-react';
+import { useKlyrStore } from '../store';
+import { INGREDIENTS, FLAVORS, MANIFESTO, PRODUCT } from '../data';
+
+type Msg = {from: 'bot' | 'user';text: string;slug?: string;};
+
+const SUGGESTIONS = ['Price?', "What's inside?", 'Calories & sugar', 'Flavors', 'Caffeine', 'Where can I buy?'];
+
+function reply(input: string): Msg {
+  const q = input.toLowerCase();
+  if (/(price|cost|how much|rs\b|rupee|₹|\$|mrp)/.test(q)) {
+    return { from: 'bot', text: `A ${PRODUCT.size} bottle of KLYR is ${PRODUCT.price}. Same price for both flavors, ${FLAVORS.map((f) => f.name).join(' and ')}.` };
+  }
+  if (/(size|ml|volume|how big|litre|liter)/.test(q)) {
+    return { from: 'bot', text: `Each bottle holds ${PRODUCT.size}, one serving, for ${PRODUCT.price}.` };
+  }
+  if (/(calor|kcal|sugar|sweet|diet|keto|nutrition)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `${PRODUCT.sugar} sugar and only ${PRODUCT.calories} per bottle. The light sweetness comes from ${PRODUCT.sweetener}, with no artificial sweeteners.`,
+      slug: 'zero-sugar'
+    };
+  }
+  if (/(vegan|plant|gluten|allergen)/.test(q)) {
+    return { from: 'bot', text: 'KLYR is vegan. Even the taurine is vegan-synthesised, not animal-derived.' };
+  }
+  if (/(when|how).*(drink|take|have)|best time|before|workout|gym|study/.test(q)) {
+    return {
+      from: 'bot',
+      text: `Drink it chilled when you need to lock in: before training, a study session or a long work block. With ${PRODUCT.caffeine} caffeine, skip it close to bedtime.`
+    };
+  }
+  if (/(safe|kids|child|pregnan|limit|per day|how many)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `Each bottle has ${PRODUCT.caffeine} caffeine, so it isn't recommended for children or during pregnancy. Most adults keep to 2 bottles a day at most.`
+    };
+  }
+  const ing = INGREDIENTS.find(
+    (i) => q.includes(i.slug.replace(/-/g, ' ')) || q.includes(i.slug) || q.includes(i.name.toLowerCase())
+  );
+  if (ing) {
+    return { from: 'bot', text: `${ing.name} — ${ing.readout}. ${ing.summary[0]}`, slug: ing.slug };
+  }
+  if (/(inside|ingredient|contain|made of|what.*in)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `Every KLYR bottle carries ${INGREDIENTS.length} actives: ${INGREDIENTS.map((i) => `${i.name} (${i.readout.replace(' / SERVING', '')})`).join(', ')}. Ask me about any of them.`
+    };
+  }
+  if (/(flavo|taste)/.test(q)) {
+    return { from: 'bot', text: `Two flavors right now: ${FLAVORS.map((f) => f.name).join(' and ')}. You can switch between them at the end of the journey.` };
+  }
+  if (/(buy|order|shop|store|where|deliver)/.test(q)) {
+    return { from: 'bot', text: `KLYR is ${PRODUCT.price} per ${PRODUCT.size} bottle and drops soon. Follow @klyr.hydration on Instagram to catch the first batch.` };
+  }
+  if (/(what is klyr|about|who|mission|why)/.test(q)) {
+    return { from: 'bot', text: MANIFESTO };
+  }
+  if (/^(hi|hey|hello|yo|sup)\b/.test(q)) {
+    return { from: 'bot', text: "Hey! I'm KLYRO. Ask me the price, what's inside, calories, flavors or any single ingredient." };
+  }
+  return { from: 'bot', text: "I'm still learning. Try asking about the price, what's inside, calories and sugar, caffeine, or the flavors." };
+}
+
+export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => void;}) {
+  const open = useKlyrStore((st) => st.chatOpen);
+  const setStore = useKlyrStore((st) => st.set);
+  const [msgs, setMsgs] = useState<Msg[]>([
+  { from: 'bot', text: "Hi, I'm KLYRO, your KLYR guide. What would you like to know?" }]
+  );
+  const [text, setText] = useState('');
+  const [typing, setTyping] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+  }, [msgs, typing]);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  const send = (value: string) => {
+    const v = value.trim();
+    if (!v || typing) return;
+    setMsgs((m) => [...m, { from: 'user', text: v }]);
+    setText('');
+    setTyping(true);
+    window.setTimeout(() => {
+      setMsgs((m) => [...m, reply(v)]);
+      setTyping(false);
+    }, 650);
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    send(text);
+  };
+
+  if (!open) return null;
+
+  return (
+    <div data-ev-id="ev_c4a7b1e902"
+    className="fixed bottom-24 right-4 z-50 flex h-[min(460px,70vh)] w-[min(360px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl border border-white/10 bg-black/75 font-mono text-[#E7EBF1] shadow-[0_20px_60px_#00000099] backdrop-blur-md"
+    role="dialog"
+    aria-label="Chat with KLYRO">
+      <div data-ev-id="ev_d5b8c2fa13" className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+        <div data-ev-id="ev_e6c9d30b24" className="flex items-center gap-2.5">
+          <span data-ev-id="ev_f7dae41c35" className="relative flex h-2 w-2">
+            <span data-ev-id="ev_08ebf52d46" className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5FE3EE] opacity-60" />
+            <span data-ev-id="ev_19fc063e57" className="relative inline-flex h-2 w-2 rounded-full bg-[#5FE3EE]" />
+          </span>
+          <span data-ev-id="ev_2a0d174f68" className="text-[11px] tracking-[0.22em]">KLYRO // ONLINE</span>
+        </div>
+        <button data-ev-id="ev_3b1e285079"
+        type="button"
+        aria-label="Close chat"
+        className="cursor-pointer p-1 text-white/60 transition-colors hover:text-white"
+        onClick={() => setStore({ chatOpen: false })}>
+          <X data-ev-id="ev_4c2f39618a" size={16} />
+        </button>
+      </div>
+
+      <div data-ev-id="ev_5d304a729b" ref={listRef} data-lenis-prevent className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-4">
+        {msgs.map((m, i) =>
+        <div data-ev-id="ev_6e415b83ac"
+        key={i}
+        className={`max-w-[85%] rounded-lg px-3 py-2 text-[12px] leading-relaxed text-pretty ${m.from === 'user' ? 'self-end bg-[#5FE3EE] text-black' : 'self-start bg-white/[0.07]'}`}>
+            {m.text}
+            {m.slug &&
+          <button data-ev-id="ev_7f526c94bd"
+          type="button"
+          className="mt-2 block cursor-pointer text-[10px] tracking-[0.18em] text-[#5FE3EE] hover:underline"
+          onClick={() => {
+            setStore({ chatOpen: false });
+            onOpenIngredient(m.slug!);
+          }}>
+                [ OPEN DETAILS ]
+              </button>
+          }
+          </div>
+        )}
+        {typing &&
+        <div data-ev-id="ev_80637da5ce" className="flex gap-1 self-start rounded-lg bg-white/[0.07] px-3 py-3">
+            {[0, 1, 2].map((d) =>
+          <span data-ev-id="ev_91748eb6df" key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/60" style={{ animationDelay: `${d * 120}ms` }} />
+          )}
+          </div>
+        }
+      </div>
+
+      <div data-ev-id="ev_a2859fc7e0" className="flex flex-wrap gap-1.5 px-4 pb-2">
+        {SUGGESTIONS.map((s) =>
+        <button data-ev-id="ev_b396a0d8f1"
+        key={s}
+        type="button"
+        className="cursor-pointer rounded-md border border-white/15 px-2 py-1 text-[10px] tracking-[0.06em] text-white/75 transition-colors hover:border-[#5FE3EE] hover:text-white"
+        onClick={() => send(s)}>
+            {s}
+          </button>
+        )}
+      </div>
+
+      <form data-ev-id="ev_c4a7b1e9a2" onSubmit={onSubmit} className="flex items-center gap-2 border-t border-white/10 px-3 py-2.5">
+        <input data-ev-id="ev_d5b8c2fab3"
+        ref={inputRef}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Ask KLYRO anything…"
+        aria-label="Message"
+        className="min-w-0 flex-1 bg-transparent px-1 py-1.5 text-[12px] text-white placeholder:text-white/35 focus:outline-none" />
+        <button data-ev-id="ev_e6c9d30bc4"
+        type="submit"
+        aria-label="Send"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-[#5FE3EE] text-black transition-opacity hover:opacity-80 disabled:opacity-40"
+        disabled={!text.trim() || typing}>
+          <Send data-ev-id="ev_f7dae41cd5" size={14} />
+        </button>
+      </form>
+    </div>);
+
+}

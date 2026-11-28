@@ -1,0 +1,114 @@
+/**
+ * CUSTOM CSS ESCAPE HATCH
+ *
+ * Keep this file free of active CSS rules unless:
+ * 1. The user explicitly asks for custom/plain CSS, or
+ * 2. The design cannot be implemented with Tailwind utilities, variants,
+ *    arbitrary values, or theme tokens.
+ *
+ * Prefer Tailwind classes in components for all ordinary styling.
+ *
+ * Example of an appropriate use: custom keyframes that Tailwind utilities
+ * cannot define on their own.
+ *
+ * @keyframes logo-orbit {
+ *   from {
+ *     transform: rotate(0deg) translateX(2rem) rotate(0deg);
+ *   }
+ *
+ *   to {
+ *     transform: rotate(360deg) translateX(2rem) rotate(-360deg);
+ *   }
+ * }
+ *
+ * .logo-orbit {
+ *   animation: logo-orbit 4s linear infinite;
+ * }
+ */
+
+/* KLYR moonlit-terrace system: moonlight text, smoked-glass panels, scrollbar hiding. */
+:root {
+	--klyr-accent: #7fd4ff;
+}
+
+html {
+	scrollbar-width: none;
+	background: #08070a;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+	display: none;
+}
+
+body {
+	background: #08070a;
+	color: #f1eadb;
+}
+
+::selection {
+	background: var(--klyr-accent);
+	color: #08070a;
+}
+
+@keyframes frost-glint {
+	to {
+		background-position: -200% 50%;
+	}
+}
+
+.ice-text {
+	background: linear-gradient(100deg, #f1eadb 0%, #f1eadb 40%, #ffffff 48%, #e8b57a 52%, #f1eadb 60%, #f1eadb 100%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	text-shadow: 0 0 24px #f1eadb26;
+	animation: frost-glint 6s linear infinite;
+}
+
+html {
+	scrollbar-gutter: stable;
+}
+
+.frost-panel {
+	position: relative;
+	background: linear-gradient(170deg, #f1eadb17 0%, #1a0f0b66 50%, #f1eadb0d 100%);
+	border: 1px solid #e6d6b82e;
+	box-shadow:
+		inset 0 1px 0 #f1eadb33,
+		0 30px 80px -20px #000000cc;
+	backdrop-filter: blur(22px) saturate(1.2);
+	-webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.frost-btn,
+.frost-chip {
+	background: #f1eadb0d;
+	border: 1px solid #e6d6b838;
+	transition:
+		border-color 0.3s,
+		box-shadow 0.3s,
+		background 0.3s;
+}
+
+.frost-btn:hover {
+	background: #f1eadb1a;
+	border-color: var(--klyr-accent);
+	box-shadow: 0 0 20px -4px var(--klyr-accent);
+}
+
+.frost-btn:focus-visible {
+	outline: 1px solid #e8f6ffb3;
+	outline-offset: 3px;
+}
+
+.klyr-flash {
+	background: radial-gradient(ellipse at center, #ffffff 0%, #f6efe0 45%, #e3c9a2 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ice-text {
+		animation: none;
+	}
+}

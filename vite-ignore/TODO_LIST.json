@@ -1,0 +1,37 @@
+{
+  "summary": "Rebuild KLYR with a liquid-chrome aesthetic",
+  "todos": [
+    {
+      "id": 1,
+      "description": "Read the original KLYR scene, HUD and data code",
+      "files": [],
+      "status": "complete"
+    },
+    {
+      "id": 2,
+      "description": "Install 3D libraries and set up chrome theme, fonts, head",
+      "files": [],
+      "status": "complete"
+    },
+    {
+      "id": 3,
+      "description": "Rebuild 3D scenes in chrome style (environment, bottle, drops, tunnel, platform)",
+      "files": [],
+      "status": "complete"
+    },
+    {
+      "id": 4,
+      "description": "Rebuild HUD, loader, ingredient overlay and routes",
+      "files": [],
+      "status": "complete"
+    },
+    {
+      "id": 5,
+      "description": "Check for errors and polish",
+      "files": [],
+      "status": "complete"
+    }
+  ],
+  "createdAt": "2026-11-14T13:16:36.316Z",
+  "updatedAt": "2026-11-14T13:28:06.660Z"
+}
