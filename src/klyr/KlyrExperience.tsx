@@ -20,6 +20,14 @@ import { Overlay } from './ui/Overlay';
 import { Fallback } from './ui/Fallback';
 import { Chat } from './ui/Chat';
 
+// Pixel budget: keeps 4K/5K monitors from overheating the GPU while every
+// laptop, tablet and phone still renders at its full ratio up to the hardware cap.
+const MAX_PIXELS = 3_900_000;
+function dprCap(hard: number) {
+  const budget = Math.sqrt(MAX_PIXELS / Math.max(1, window.innerWidth * window.innerHeight));
+  return Math.max(1, Math.min(window.devicePixelRatio || 1, hard, budget));
+}
+
 function hasWebGL() {
   try {
     const c = document.createElement('canvas');
@@ -49,18 +57,27 @@ export function KlyrExperience() {
   useEffect(() => {
     S.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
+    S.coarse = coarse;
+    const hard = window.innerWidth < 768 || coarse && Math.min(window.innerWidth, window.innerHeight) < 820 ? 1.5 : 1.75;
+    let t = 0;
     const update = () => {
       S.isMobile = window.innerWidth < 768 || coarse && Math.min(window.innerWidth, window.innerHeight) < 820;
       S.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        dprBase.current = dprCap(hard);
+        setDprMax((d) => Math.min(Math.max(1, d), dprBase.current));
+      }, 200);
     };
     update();
     // full quality on every device; only the pixel-ratio ceiling follows the hardware
-    dprBase.current = S.isMobile ? 1.5 : 1.75;
+    dprBase.current = dprCap(hard);
     setDprMax(dprBase.current);
     setWebgl(hasWebGL());
     window.addEventListener('resize', update);
     window.addEventListener('orientationchange', update);
     return () => {
+      window.clearTimeout(t);
       window.removeEventListener('resize', update);
       window.removeEventListener('orientationchange', update);
     };
@@ -187,7 +204,7 @@ export function KlyrExperience() {
         
 				{webgl &&
         <Canvas
-          dpr={[1, dprMax]}
+          dpr={dprMax}
           gl={{ antialias: !S.isMobile, powerPreference: 'high-performance' }}
           camera={{ fov: 42, near: 0.1, far: 900, position: [0, 2.7, 13.5] }}
           onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => setStore({ ready: true })))}>
@@ -196,7 +213,12 @@ export function KlyrExperience() {
             flipflops={3}
             onDecline={() => setDprMax((m) => Math.max(1.25, m - 0.25))}
             onIncline={() => setDprMax((m) => Math.min(dprBase.current, m + 0.25))}>
-							<Scene onOpenIngredient={openIngredient} />
+							<PerformanceMonitor
+            flipflops={3}
+            onDecline={() => setDprMax((d) => Math.max(1, +(d - 0.25).toFixed(2)))}
+            onIncline={() => setDprMax((d) => Math.min(dprBase.current, +(d + 0.25).toFixed(2)))}>
+              <Scene onOpenIngredient={openIngredient} />
+            </PerformanceMonitor>
 						</PerformanceMonitor>
 					</Canvas>
         }

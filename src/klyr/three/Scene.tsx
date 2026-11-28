@@ -103,6 +103,7 @@ export function Scene({ onOpenIngredient }: {onOpenIngredient: (slug: string) =>
   const fill1 = useRef<THREE.PointLight>(null);
   const fill2 = useRef<THREE.PointLight>(null);
   const caOffset = useMemo(() => new THREE.Vector2(0.0005, 0.0007), []);
+  const camTmp = useMemo(() => new THREE.Vector3(), []);
 
   useEffect(() => {
     scene.fog = new THREE.Fog('#000000', 30, 170);
@@ -131,6 +132,10 @@ export function Scene({ onOpenIngredient }: {onOpenIngredient: (slug: string) =>
       cam.fov = fov;
       cam.updateProjectionMatrix();
     }
+    // very tall phones: once the lens hits its distortion cap, ease the camera back a little so
+    // the bottle and KLYRO keep breathing room at the sides
+    const halfH = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect;
+    const dolly = Math.min(1.35, Math.max(1, Math.tan(THREE.MathUtils.degToRad(21)) * 0.95 / halfH));
     S.time += dt;
     S.accent.lerp(S.accentTarget, 1 - Math.exp(-3 * dt));
 
@@ -147,7 +152,11 @@ export function Scene({ onOpenIngredient }: {onOpenIngredient: (slug: string) =>
     look.current.x = THREE.MathUtils.damp(look.current.x, tLook.x, lambda, dt);
     look.current.y = THREE.MathUtils.damp(look.current.y, tLook.y, lambda, dt);
     look.current.z = THREE.MathUtils.damp(look.current.z, tLook.z, lambda, dt);
-    camera.position.copy(pos.current);
+    // dolly fades out inside the tunnel so the camera never leaves the tube
+    const inTunnel = THREE.MathUtils.smoothstep(p, 0.76, 0.8) * (1 - THREE.MathUtils.smoothstep(p, 0.86, 0.9));
+    const dk = 1 + (dolly - 1) * (1 - inTunnel);
+    camTmp.copy(pos.current).sub(look.current).multiplyScalar(dk).add(look.current);
+    camera.position.copy(camTmp);
     camera.lookAt(look.current);
 
     const env = ENVS.find((e) => p < e.until) || ENVS[ENVS.length - 1];

@@ -7,13 +7,12 @@ import { sound } from '../sound';
 import { lightUp } from '../bulb';
 
 const PROMPTS = ['Scroll down to discover', '///', 'Click a drop to explore', '///', 'Scroll to loop back'];
-const TOUCH_PROMPTS = ['Swipe up to discover', '///', 'Tap a drop to explore', '///', 'Swipe to loop back'];
 
 const corner = 'absolute p-[clamp(16px,2.6vw,34px)]';
 const small = 'text-[10px] leading-[1.7] tracking-[0.08em] text-[#E7EBF1]/85 2xl:text-[12px]';
 const label = 'mb-1.5 text-[10px] tracking-[0.22em] text-white/50 2xl:text-[12px]';
 const btn =
-'pointer-events-auto cursor-pointer touch-manipulation bg-transparent py-1 pointer-coarse:py-2 font-mono text-[11px] 2xl:text-[13px] tracking-[0.14em] text-[#E7EBF1] transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70';
+'pointer-events-auto cursor-pointer touch-manipulation bg-transparent py-1 pointer-coarse:py-2 font-mono text-[11px] 2xl:text-[13px] tracking-[0.14em] text-[#E7EBF1] transition-opacity hover:opacity-60 active:opacity-60 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/70';
 
 export function HUD() {
   const ready = useKlyrStore((st) => st.ready);
@@ -35,7 +34,7 @@ export function HUD() {
   }, []);
 
   const dark = sceneIndex === 0 && !lit;
-  const prompt = useScramble(dark ? 'Pull the cord to switch on the light' : (touch ? (PROMPTS[sceneIndex] || '').replace('Click', 'Tap').replace('Scroll', 'Swipe') : PROMPTS[sceneIndex] || ''));
+  const prompt = useScramble(dark ? touch ? 'Pull down the cord to switch on the light' : 'Pull the cord to switch on the light' : (touch ? (PROMPTS[sceneIndex] || '').replace('Click', 'Tap').replace('Scroll', 'Swipe') : PROMPTS[sceneIndex] || ''));
   const manifesto = useScramble(ready ? MANIFESTO : '');
   const counter = useScramble(sceneIndex === 2 ? `${String(ingredientIndex + 1).padStart(2, '0')} / 07` : '');
   const flavorName = FLAVORS[flavor].name;
@@ -55,14 +54,8 @@ export function HUD() {
 
   return (
     <div data-ev-id="ev_53ce950406"
-    className="pointer-events-none fixed z-40 font-mono text-[#E7EBF1] transition-opacity duration-500"
-    style={{
-      opacity: overlayOpen ? 0.2 : 1,
-      top: 'env(safe-area-inset-top, 0px)',
-      right: 'env(safe-area-inset-right, 0px)',
-      bottom: 'env(safe-area-inset-bottom, 0px)',
-      left: 'env(safe-area-inset-left, 0px)'
-    }}>
+    className="pointer-events-none fixed inset-0 z-40 font-mono text-[#E7EBF1] transition-opacity duration-500"
+    style={{ opacity: overlayOpen ? 0.2 : 1 }}>
       <div data-ev-id="ev_hud_safe01"
       className="absolute"
       style={{ top: 'env(safe-area-inset-top)', right: 'env(safe-area-inset-right)', bottom: 'env(safe-area-inset-bottom)', left: 'env(safe-area-inset-left)' }}>
