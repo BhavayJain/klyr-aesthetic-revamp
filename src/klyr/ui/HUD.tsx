@@ -6,7 +6,7 @@ import { S } from '../shared';
 import { sound } from '../sound';
 import { lightUp } from '../bulb';
 
-const PROMPTS = ['Scroll down to discover', '///', 'Click a drop to explore', '///', 'Scroll again to loop back'];
+const PROMPTS = ['Scroll down to discover', '///', 'Click a drop to explore', '///', 'Scroll to loop back'];
 
 const corner = 'absolute p-[clamp(16px,2.6vw,34px)]';
 const small = 'text-[10px] leading-[1.7] tracking-[0.08em] text-[#E7EBF1]/85 2xl:text-[12px]';

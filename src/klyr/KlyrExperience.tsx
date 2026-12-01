@@ -95,33 +95,6 @@ export function KlyrExperience() {
     let wrapDecay = 0;
     let wrapping = false;
     let bulbLocked = false;
-    // social-section stop + deliberate loop-back
-    let lastP = 0;
-    let holdUntil = 0;
-    let holdAt = 0;
-    let endArmedAt = 0;
-    let wantWrap = false;
-    let lastWheel = 0;
-    let touchY = 0;
-    const SOCIAL_P = 0.902;
-    const canWrap = (now: number) => endArmedAt > 0 && now - endArmedAt > 500 && !S.overlayOpen;
-    const onWheel = (e: WheelEvent) => {
-      const now = performance.now();
-      const gap = now - lastWheel;
-      lastWheel = now;
-      // only a fresh gesture (not trackpad inertia) loops back
-      if (e.deltaY > 0 && gap > 300 && canWrap(now)) wantWrap = true;
-    };
-    const onTouchStart = (e: TouchEvent) => {
-      touchY = e.touches[0]?.clientY ?? 0;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      const y = e.touches[0]?.clientY ?? 0;
-      if (touchY - y > 60 && canWrap(performance.now())) wantWrap = true;
-    };
-    window.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
 
     const loop = (t: number) => {
       // scrolling stays locked until the cord is pulled and the bulb lights up
@@ -136,26 +109,6 @@ export function KlyrExperience() {
       const limit = lenis.limit || 1;
       const p = THREE.MathUtils.clamp(lenis.scroll / limit, 0, 1);
       S.progress = p;
-      const now = performance.now();
-
-      // hard stop on arrival at the social section: a big flick through the ingredients lands here
-      if (lastP < 0.9 && p >= 0.9 && !wrapping) {
-        holdAt = limit * SOCIAL_P;
-        holdUntil = now + 900;
-        lenis.scrollTo(holdAt, { immediate: true, force: true });
-        lenis.stop();
-      }
-      if (holdUntil) {
-        // release only once the hold time has passed and the current wheel/trackpad gesture has ended
-        if (now >= holdUntil && now - lastWheel > 250) {
-          holdUntil = 0;
-          if (!S.overlayOpen && S.litOn) lenis.start();
-        } else if (Math.abs(window.scrollY - holdAt) > 2) {
-          // also cancels native touch momentum
-          lenis.scrollTo(holdAt, { immediate: true, force: true });
-        }
-      }
-      lastP = p;
 
       const scene = p < 0.1 ? 0 : p < 0.22 ? 1 : p < 0.82 ? 2 : p < 0.9 ? 3 : 4;
       const idx = Math.min(6, Math.floor(Math.max(0, p - 0.22) / 0.6 * 7));
@@ -168,26 +121,12 @@ export function KlyrExperience() {
       }
 
       // loop wrap + flash at tunnel exit
-      // the page stops at the end; only a new scroll gesture after that loops back
       let fade = 0;
-      const atEnd = p >= 0.997;
-      if (atEnd && !endArmedAt) endArmedAt = now;
-      if (!atEnd) {
-        endArmedAt = 0;
-        wantWrap = false;
-      }
-      if (wantWrap && !wrapping) {
-        wantWrap = false;
-        endArmedAt = 0;
+      if (p > 0.985) fade = Math.min(1, (p - 0.985) / 0.013);
+      if (p >= 0.998 && !wrapping) {
         wrapping = true;
         wrapDecay = 1;
-        // land on the bottle and swallow the rest of the gesture so it doesn't carry into the ingredients
-        holdAt = 0;
-        holdUntil = now + 1200;
-        S.progress = 0;
-        S.snapCamera = true;
         lenis.scrollTo(0, { immediate: true, force: true });
-        lenis.stop();
       }
       if (wrapping) {
         wrapDecay -= 0.016;
@@ -202,9 +141,6 @@ export function KlyrExperience() {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
       lenis.destroy();
       lenisRef.current = null;
     };

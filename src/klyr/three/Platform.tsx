@@ -11,10 +11,6 @@ const VERT = /* glsl */`
 uniform float uMorph;
 uniform float uTime;
 uniform float uSize;
-uniform vec3 uPointer;
-uniform float uForce;
-uniform float uSwirl;
-uniform float uRadius;
 attribute vec3 aDrop;
 attribute float aSeed;
 varying float vTw;
@@ -28,15 +24,6 @@ void main() {
     sin(uTime * 0.7 + aSeed * 23.0)
   ) * amp * 0.5;
   pos.y += sin(uTime * 0.4 + aSeed * 10.0) * 0.04;
-  // cursor field: particles scatter away from the pointer and swirl around it
-  vec3 dp = pos - uPointer;
-  float dist = length(dp);
-  float fall = exp(-(dist * dist) / (uRadius * uRadius));
-  vec3 dir = dist > 1e-4 ? dp / dist : vec3(0.0, 1.0, 0.0);
-  float jitter = 0.75 + 0.5 * sin(uTime * 3.0 + aSeed * 57.0);
-  pos += dir * fall * uForce * jitter;
-  pos += cross(dir, vec3(0.0, 0.0, 1.0)) * fall * uSwirl * (0.6 + aSeed);
-  pos.y += fall * uSwirl * 0.35 * sin(aSeed * 31.0);
   vTw = 0.55 + 0.45 * sin(uTime * 2.0 + aSeed * 80.0);
   vSeed = aSeed;
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
@@ -121,58 +108,16 @@ export function Platform() {
       uMorph: { value: 0 },
       uTime: { value: 0 },
       uSize: { value: S.isMobile ? 2.6 : 3.2 },
-      uAccent: { value: new THREE.Color('#7FD4FF') },
-      uPointer: { value: new THREE.Vector3(0, 50, 0) },
-      uForce: { value: 0 },
-      uSwirl: { value: 0 },
-      uRadius: { value: 1.7 }
-    }),
-    []
-  );
-  const field = useMemo(
-    () => ({
-      ray: new THREE.Raycaster(),
-      ndc: new THREE.Vector2(),
-      plane: new THREE.Plane(),
-      normal: new THREE.Vector3(),
-      center: new THREE.Vector3(CENTER[0], CENTER[1] + 2.4, CENTER[2]),
-      hit: new THREE.Vector3(),
-      target: new THREE.Vector3(0, 50, 0),
-      last: new THREE.Vector2(),
-      energy: 0,
-      active: false
+      uAccent: { value: new THREE.Color('#7FD4FF') }
     }),
     []
   );
 
-  useFrame((state, dt) => {
+  useFrame(() => {
     const vis = S.progress > 0.855;
     if (group.current) group.current.visible = vis;
     if (!vis) return;
     const t = S.time;
-
-    // project the cursor onto a plane through the orb, facing the camera
-    const f = field;
-    f.ndc.set(S.mouse.x, -S.mouse.y);
-    const moved = f.ndc.distanceTo(f.last);
-    f.last.copy(f.ndc);
-    if (moved > 0.0005) f.active = true;
-    f.normal.subVectors(state.camera.position, f.center).normalize();
-    f.plane.setFromNormalAndCoplanarPoint(f.normal, f.center);
-    f.ray.setFromCamera(f.ndc, state.camera);
-    if (f.active && f.ray.ray.intersectPlane(f.plane, f.hit)) {
-      f.target.set(f.hit.x - CENTER[0], f.hit.y - CENTER[1], f.hit.z - CENTER[2]);
-    }
-    const u = uniforms;
-    const k = 1 - Math.exp(-14 * dt);
-    u.uPointer.value.lerp(f.target, k);
-    // faster cursor motion = stronger burst, decaying smoothly
-    f.energy = Math.min(3, f.energy + moved * 18);
-    f.energy *= Math.exp(-2.2 * dt);
-    const calm = S.reduced ? 0.4 : 1;
-    u.uForce.value = THREE.MathUtils.damp(u.uForce.value, f.active ? (0.9 + f.energy * 1.1) * calm : 0, 6, dt);
-    u.uSwirl.value = THREE.MathUtils.damp(u.uSwirl.value, f.active ? f.energy * 0.9 * calm : 0, 6, dt);
-
     if (figureMat.current) {
       figureMat.current.uniforms.uTime.value = t;
       figureMat.current.uniforms.uAccent.value.copy(S.accent);
