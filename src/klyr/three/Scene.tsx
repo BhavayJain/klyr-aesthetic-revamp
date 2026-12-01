@@ -146,6 +146,16 @@ export function Scene({ onOpenIngredient }: {onOpenIngredient: (slug: string) =>
       tPos.y += Math.sin(S.time * 0.23) * 0.15 - S.mouse.y * 0.25;
     }
     const lambda = S.reduced ? 7 : 2.2;
+    if (S.snapCamera) {
+      // loop back: cut straight to the bottle instead of flying back through every ingredient
+      S.snapCamera = false;
+      pos.current.x = tPos.x;
+      pos.current.y = tPos.y;
+      pos.current.z = tPos.z;
+      look.current.x = tLook.x;
+      look.current.y = tLook.y;
+      look.current.z = tLook.z;
+    }
     pos.current.x = THREE.MathUtils.damp(pos.current.x, tPos.x, lambda, dt);
     pos.current.y = THREE.MathUtils.damp(pos.current.y, tPos.y, lambda, dt);
     pos.current.z = THREE.MathUtils.damp(pos.current.z, tPos.z, lambda, dt);

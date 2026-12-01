@@ -27,6 +27,8 @@ export const S = {
 	lit: 0,
 	cordDrag: false,
 	cordKick: 0,
+	// set when the experience loops back to the start: camera jumps straight to the bottle
+	snapCamera: false,
 };
 
 export function mulberry32(seed: number) {

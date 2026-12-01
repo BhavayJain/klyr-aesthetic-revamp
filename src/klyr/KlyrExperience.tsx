@@ -184,6 +184,8 @@ export function KlyrExperience() {
         // land on the bottle and swallow the rest of the gesture so it doesn't carry into the ingredients
         holdAt = 0;
         holdUntil = now + 1200;
+        S.progress = 0;
+        S.snapCamera = true;
         lenis.scrollTo(0, { immediate: true, force: true });
         lenis.stop();
       }
