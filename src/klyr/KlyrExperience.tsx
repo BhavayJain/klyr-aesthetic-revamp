@@ -146,7 +146,8 @@ export function KlyrExperience() {
         lenis.stop();
       }
       if (holdUntil) {
-        if (now >= holdUntil) {
+        // release only once the hold time has passed and the current wheel/trackpad gesture has ended
+        if (now >= holdUntil && now - lastWheel > 250) {
           holdUntil = 0;
           if (!S.overlayOpen && S.litOn) lenis.start();
         } else if (Math.abs(window.scrollY - holdAt) > 2) {
@@ -180,7 +181,11 @@ export function KlyrExperience() {
         endArmedAt = 0;
         wrapping = true;
         wrapDecay = 1;
+        // land on the bottle and swallow the rest of the gesture so it doesn't carry into the ingredients
+        holdAt = 0;
+        holdUntil = now + 1200;
         lenis.scrollTo(0, { immediate: true, force: true });
+        lenis.stop();
       }
       if (wrapping) {
         wrapDecay -= 0.016;
