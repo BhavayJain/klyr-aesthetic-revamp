@@ -114,10 +114,10 @@ export const DROP_POSITIONS: [number, number, number][] = [
 ];
 
 export const SOCIAL_LINKS: { name: string; url: string | null }[] = [
+	{ name: 'BUY NOW', url: null },
 	{ name: 'INSTAGRAM', url: 'https://instagram.com/klyr.hydration' },
 	{ name: 'X', url: null },
 	{ name: 'LINKEDIN', url: null },
-	{ name: 'BUY', url: null },
 ];
 
 export const MANIFESTO =
