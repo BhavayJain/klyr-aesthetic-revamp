@@ -1,16 +1,67 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Send, X } from 'lucide-react';
 import { useKlyrStore } from '../store';
-import { INGREDIENTS, FLAVORS, MANIFESTO, PRODUCT } from '../data';
+import { INGREDIENTS, FLAVORS, MANIFESTO, PRODUCT, PACK, BUSINESS } from '../data';
 
 type Msg = {from: 'bot' | 'user';text: string;slug?: string;};
 
-const SUGGESTIONS = ['Price?', "What's inside?", 'Calories & sugar', 'Flavors', 'Caffeine', 'Where can I buy?'];
+const SUGGESTIONS = ['Price?', 'Pack of 4', "What's inside?", 'Shipping', 'Damaged order?', 'Contact'];
+
+const B = BUSINESS;
+const flavorList = FLAVORS.map((f) => f.name).join(' and ');
 
 function reply(input: string): Msg {
   const q = input.toLowerCase();
+  if (/(ship|deliver|courier|dispatch|how long|arrive|pin ?code|track)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `We deliver ${B.shipping.coverage} through ${B.shipping.courier}. Shipping is calculated at checkout and is free on orders above ${B.shipping.freeAbove}. Delivery usually takes ${B.shipping.eta}.`
+    };
+  }
+  if (/(damage|broken|leak|crack|return|replace|refund|cancel)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `If your order arrives damaged, we'll send a replacement. Email ${B.email} within ${B.replacementWindow} of delivery with your order number and photos of the damaged bottle and packaging. Full details are under [ POLICIES ] at the bottom right.`
+    };
+  }
+  if (/(pay|razorpay|upi|card|cod|cash on|netbank)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `Online payments will run through ${B.paymentGateway} (UPI, cards and netbanking). Checkout isn't live yet. It opens once setup is complete.`
+    };
+  }
+  if (/(contact|e-?mail|mail|phone|call|support|whatsapp|reach|help desk)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `Write to us at ${B.email}. ${B.phone ? `Or call ${B.phone}.` : 'A support phone line is coming soon.'} We're based in ${B.address}.`
+    };
+  }
+  if (/(pack|bundle|combo|four|\b4\b|bulk|offer|discount|deal|save)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `The ${PACK.name.toLowerCase()} is ${PACK.price}, which works out to ${PACK.perBottle} a bottle instead of ${PRODUCT.price}. All prices include GST.`
+    };
+  }
+  if (/(gst|tax|invoice|bill)/.test(q)) {
+    return { from: 'bot', text: 'All KLYR prices are inclusive of GST.' };
+  }
+  if (/(fssai|licen|certif)/.test(q)) {
+    return { from: 'bot', text: "Our FSSAI licence details will be published here as soon as they're confirmed." };
+  }
+  if (/(polic|privacy|terms|condition)/.test(q)) {
+    return { from: 'bot', text: 'Our privacy, terms, shipping and replacement policies are under [ POLICIES ] at the bottom right of the screen.' };
+  }
+  if (/(company|parent|legal|patkai|made by|who makes|manufactur|assam|jorhat|origin|based|where.*from)/.test(q)) {
+    return {
+      from: 'bot',
+      text: `KLYR is made in Assam by ${B.legalName}, ${B.address}. Tap [ ABOUT KLYR ] at the bottom left for our story.`
+    };
+  }
   if (/(price|cost|how much|rs\b|rupee|₹|\$|mrp)/.test(q)) {
-    return { from: 'bot', text: `A ${PRODUCT.size} bottle of KLYR is ${PRODUCT.price}. Same price for both flavors, ${FLAVORS.map((f) => f.name).join(' and ')}.` };
+    return {
+      from: 'bot',
+      text: `A ${PRODUCT.size} bottle is ${PRODUCT.price}, same for ${flavorList}. The ${PACK.name.toLowerCase()} is ${PACK.price} (${PACK.perBottle} per bottle). Prices include GST, and shipping is free above ${B.shipping.freeAbove}.`
+    };
   }
   if (/(size|ml|volume|how big|litre|liter)/.test(q)) {
     return { from: 'bot', text: `Each bottle holds ${PRODUCT.size}, one serving, for ${PRODUCT.price}.` };
@@ -53,15 +104,18 @@ function reply(input: string): Msg {
     return { from: 'bot', text: `Two flavors right now: ${FLAVORS.map((f) => f.name).join(' and ')}. You can switch between them at the end of the journey.` };
   }
   if (/(buy|order|shop|store|where|deliver)/.test(q)) {
-    return { from: 'bot', text: `KLYR is ${PRODUCT.price} per ${PRODUCT.size} bottle and drops soon. Follow @klyr.hydration on Instagram to catch the first batch.` };
+    return {
+      from: 'bot',
+      text: `Online ordering opens soon: ${flavorList} at ${PRODUCT.price} each, or the ${PACK.name.toLowerCase()} for ${PACK.price}, delivered ${B.shipping.coverage}. Follow @klyr.hydration on Instagram to catch the first batch.`
+    };
   }
-  if (/(what is klyr|about|who|mission|why)/.test(q)) {
-    return { from: 'bot', text: MANIFESTO };
+  if (/(what is klyr|about|who|mission|why|story|tagline)/.test(q)) {
+    return { from: 'bot', text: `${B.tagline} ${MANIFESTO} Made in Assam.` };
   }
   if (/^(hi|hey|hello|yo|sup)\b/.test(q)) {
-    return { from: 'bot', text: "Hey! I'm KLYRO. Ask me the price, what's inside, calories, flavors or any single ingredient." };
+    return { from: 'bot', text: "Hey! I'm KLYRO. Ask me about prices, the pack of 4, shipping, replacements, flavors or what's inside." };
   }
-  return { from: 'bot', text: "I'm still learning. Try asking about the price, what's inside, calories and sugar, caffeine, or the flavors." };
+  return { from: 'bot', text: `I'm still learning. Try asking about prices, the pack of 4, shipping, damaged orders or flavors. For anything else, email ${B.email}.` };
 }
 
 export function Chat({ onOpenIngredient }: {onOpenIngredient: (slug: string) => void;}) {

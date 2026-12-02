@@ -68,6 +68,9 @@ export function HUD() {
 					<br data-ev-id="ev_c07fd41e12" />
 					{'All Rights Reserved.'}
 				</div>
+				<div data-ev-id="ev_hud_devtag" className="mt-1.5 text-[8px] tracking-[0.18em] text-white/35 2xl:text-[10px]">
+					DEVELOPED BY B&amp;C DEVELOPERS
+				</div>
 			</div>
 
 			<div data-ev-id="ev_97cc660298" className={`${corner} right-0 top-0 max-w-[min(220px,52vw)] text-right sm:max-w-[320px] 2xl:max-w-[400px]`}>
@@ -91,6 +94,9 @@ export function HUD() {
 				<button data-ev-id="ev_6f542ff516" type="button" className={`${btn} block`} onClick={toggleSound} aria-pressed={soundOn}>
 					[ SOUND: {soundOn ? 'ON' : 'OFF'} ]
 				</button>
+				<button data-ev-id="ev_hud_about" type="button" className={`${btn} block`} onClick={() => setStore({ infoPanel: 'about', chatOpen: false })}>
+					[ ABOUT KLYR ]
+				</button>
 				{lit &&
         <button data-ev-id="ev_22b4294751" type="button" className={`${btn} block`} onClick={() => setStore({ chatOpen: !chatOpen })}>
 						[ {chatOpen ? 'CLOSE CHAT' : 'CHAT WITH KLYRO'} ]
@@ -99,6 +105,11 @@ export function HUD() {
 			</div>
 
 			<div data-ev-id="ev_bd17510abd" className={`${corner} bottom-0 right-0 max-w-[42vw] text-right sm:max-w-none`}>
+				<div data-ev-id="ev_hud_br_row" className="flex flex-col items-end gap-1 sm:flex-row sm:items-end sm:gap-5">
+				<button data-ev-id="ev_hud_policies" type="button" className={`${btn} shrink-0`} onClick={() => setStore({ infoPanel: 'policies', chatOpen: false })}>
+					[ POLICIES ]
+				</button>
+				<div data-ev-id="ev_hud_br_info">
 				{sceneIndex === 2 ?
         <>
 						<div data-ev-id="ev_4c794cf579" className={`${label} text-[var(--klyr-accent)]`}>{INGREDIENTS[ingredientIndex]?.tag || ''}</div>
@@ -111,6 +122,8 @@ export function HUD() {
 						TEMP 04.2°C / ALT 2,041 M
 					</div>
         }
+				</div>
+				</div>
 				<div data-ev-id="ev_945f3009cc" className={`${small} mt-2 text-white/60`}>
 					FLVR // <span data-ev-id="ev_d65bacb00c" className="text-[var(--klyr-accent)] transition-colors duration-700">{flavorName}</span>
 				</div>

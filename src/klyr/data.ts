@@ -133,6 +133,33 @@ export const PRODUCT = {
 	vegan: true,
 };
 
+export const PACK = {
+	name: 'PACK OF 4',
+	price: '₹229',
+	perBottle: '₹57.25',
+};
+
+/** Verified business facts supplied by the client. Items marked null are still pending. */
+export const BUSINESS = {
+	brand: 'KLYR™',
+	tagline: 'HYDRATE. FOCUS. PERFORM.',
+	// TODO: verify exact legal spelling against registration documents before launch
+	legalName: 'Patkai Ventures OPC Pvt Ltd',
+	address: 'Bapuji Nagar, Jorhat, Assam',
+	email: 'patkaiproducts@gmail.com',
+	phone: null as string | null,
+	fssai: null as string | null,
+	shipping: {
+		coverage: 'All India',
+		courier: 'Shiprocket',
+		freeAbove: '₹499',
+		eta: '5–10 business days',
+	},
+	replacementWindow: '48 hours',
+	paymentGateway: 'Razorpay',
+	paymentsLive: false,
+};
+
 export const FLAVORS = [
 	{ name: 'BLUE LAGOON', accent: '#7FD4FF' },
 	{ name: 'RASPBERRY RUSH', accent: '#FF4F9A' },

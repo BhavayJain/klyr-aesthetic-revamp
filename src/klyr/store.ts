@@ -10,6 +10,7 @@ interface KlyrState {
 	sceneIndex: number;
 	ingredientIndex: number;
 	overlaySlug: string | null;
+	infoPanel: 'about' | 'policies' | null;
 	set: (partial: Partial<KlyrState>) => void;
 	toggleSound: () => void;
 	toggleFlavor: () => void;
@@ -24,6 +25,7 @@ export const useKlyrStore = create<KlyrState>((set) => ({
 	sceneIndex: 0,
 	ingredientIndex: 0,
 	overlaySlug: null,
+	infoPanel: null,
 	set: (partial) => set(partial),
 	toggleSound: () => set((s) => ({ soundOn: !s.soundOn })),
 	toggleFlavor: () => set((s) => ({ flavor: (s.flavor + 1) % FLAVORS.length })),

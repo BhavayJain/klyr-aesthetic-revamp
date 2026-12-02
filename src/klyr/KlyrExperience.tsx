@@ -19,6 +19,7 @@ import { Loader } from './ui/Loader';
 import { Overlay } from './ui/Overlay';
 import { Fallback } from './ui/Fallback';
 import { Chat } from './ui/Chat';
+import { InfoPanel } from './ui/InfoPanel';
 
 // Pixel budget: keeps 4K/5K monitors from overheating the GPU while every
 // laptop, tablet and phone still renders at its full ratio up to the hardware cap.
@@ -46,6 +47,7 @@ export function KlyrExperience() {
   const sceneIndex = useKlyrStore((st) => st.sceneIndex);
   const overlaySlug = useKlyrStore((st) => st.overlaySlug);
   const lit = useKlyrStore((st) => st.lit);
+  const infoPanel = useKlyrStore((st) => st.infoPanel);
   const [dprMax, setDprMax] = useState(1.75);
   const dprBase = useRef(1.75);
   const lenisRef = useRef<Lenis | null>(null);
@@ -172,6 +174,14 @@ export function KlyrExperience() {
     }
   }, [slug, overlaySlug, setStore]);
 
+  // About / Policies panels freeze the journey underneath
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (infoPanel) lenis.stop();
+    else if (!S.overlayOpen && S.litOn) lenis.start();
+  }, [infoPanel]);
+
   // keyboard
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -226,6 +236,7 @@ export function KlyrExperience() {
 				<HUD />
 				<Chat onOpenIngredient={openIngredient} />
 				<Overlay onClose={closeIngredient} />
+				<InfoPanel />
 				<Loader />
 			</div>
 		</>);
