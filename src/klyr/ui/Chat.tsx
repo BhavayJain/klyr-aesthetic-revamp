@@ -27,7 +27,7 @@ function reply(input: string): Msg {
   if (/(pay|razorpay|upi|card|cod|cash on|netbank)/.test(q)) {
     return {
       from: 'bot',
-      text: `Online payments will run through ${B.paymentGateway} (UPI, cards and netbanking). Checkout isn't live yet. It opens once setup is complete.`
+      text: `Payment options are shown at checkout on ${B.storeLabel}. Order there and pay securely online.`
     };
   }
   if (/(contact|e-?mail|mail|phone|call|support|whatsapp|reach|help desk)/.test(q)) {
@@ -39,7 +39,7 @@ function reply(input: string): Msg {
   if (/(pack|bundle|combo|four|\b4\b|bulk|offer|discount|deal|save)/.test(q)) {
     return {
       from: 'bot',
-      text: `The ${PACK.name.toLowerCase()} is ${PACK.price}, which works out to ${PACK.perBottle} a bottle instead of ${PRODUCT.price}. All prices include GST.`
+      text: `The ${PACK.name.toLowerCase()} is ${PACK.price}, which works out to ${PACK.perBottle} a bottle instead of ${PRODUCT.price}. All prices include GST. Get it at ${B.storeLabel}.`
     };
   }
   if (/(gst|tax|invoice|bill)/.test(q)) {
@@ -57,10 +57,18 @@ function reply(input: string): Msg {
       text: `KLYR is made in Assam by ${B.legalName}, ${B.address}. Tap [ ABOUT KLYR ] at the bottom left for our story.`
     };
   }
+  if (/(website|site|online|link|store url|developer|built by|b&c|bc developers)/.test(q)) {
+    return {
+      from: 'bot',
+      text: /(developer|built by|b&c|bc developers)/.test(q) ?
+      'This site was developed by B&C Developers (bcdevelopers.online).' :
+      `Our online store is ${B.storeLabel}. That's where you can order KLYR.`
+    };
+  }
   if (/(price|cost|how much|rs\b|rupee|₹|\$|mrp)/.test(q)) {
     return {
       from: 'bot',
-      text: `A ${PRODUCT.size} bottle is ${PRODUCT.price}, same for ${flavorList}. The ${PACK.name.toLowerCase()} is ${PACK.price} (${PACK.perBottle} per bottle). Prices include GST, and shipping is free above ${B.shipping.freeAbove}.`
+      text: `A ${PRODUCT.size} bottle is ${PRODUCT.price}, same for ${flavorList}. The ${PACK.name.toLowerCase()} is ${PACK.price} (${PACK.perBottle} per bottle). Prices include GST, and shipping is free above ${B.shipping.freeAbove}. Order at ${B.storeLabel}.`
     };
   }
   if (/(size|ml|volume|how big|litre|liter)/.test(q)) {
@@ -106,7 +114,7 @@ function reply(input: string): Msg {
   if (/(buy|order|shop|store|where|deliver)/.test(q)) {
     return {
       from: 'bot',
-      text: `Online ordering opens soon: ${flavorList} at ${PRODUCT.price} each, or the ${PACK.name.toLowerCase()} for ${PACK.price}, delivered ${B.shipping.coverage}. Follow @klyr.hydration on Instagram to catch the first batch.`
+      text: `You can order KLYR online at ${B.storeLabel}: ${flavorList} at ${PRODUCT.price} each, or the ${PACK.name.toLowerCase()} for ${PACK.price}, delivered ${B.shipping.coverage}. Shipping is free above ${B.shipping.freeAbove}. Or tap [ BUY ] in the social section at the end of the journey.`
     };
   }
   if (/(what is klyr|about|who|mission|why|story|tagline)/.test(q)) {

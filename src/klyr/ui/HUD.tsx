@@ -69,7 +69,10 @@ export function HUD() {
 					{'All Rights Reserved.'}
 				</div>
 				<div data-ev-id="ev_hud_devtag" className="mt-1.5 text-[8px] tracking-[0.18em] text-white/35 2xl:text-[10px]">
-					DEVELOPED BY B&amp;C DEVELOPERS
+					DEVELOPED BY{' '}
+					<a data-ev-id="ev_hud_devlink" href="https://bcdevelopers.online/" target="_blank" rel="noreferrer" className="pointer-events-auto text-white/55 underline decoration-white/20 underline-offset-2 transition-opacity hover:opacity-70">
+						B&amp;C DEVELOPERS
+					</a>
 				</div>
 			</div>
 

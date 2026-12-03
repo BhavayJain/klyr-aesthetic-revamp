@@ -114,10 +114,10 @@ export const DROP_POSITIONS: [number, number, number][] = [
 ];
 
 export const SOCIAL_LINKS: { name: string; url: string | null }[] = [
+	{ name: 'BUY', url: 'https://klyrhydration.store/' },
 	{ name: 'INSTAGRAM', url: 'https://instagram.com/klyr.hydration' },
 	{ name: 'X', url: null },
 	{ name: 'LINKEDIN', url: null },
-	{ name: 'BUY', url: null },
 ];
 
 export const MANIFESTO =
@@ -147,6 +147,8 @@ export const BUSINESS = {
 	legalName: 'Patkai Ventures OPC Pvt Ltd',
 	address: 'Bapuji Nagar, Jorhat, Assam',
 	email: 'patkaiproducts@gmail.com',
+	store: 'https://klyrhydration.store/',
+	storeLabel: 'klyrhydration.store',
 	phone: null as string | null,
 	fssai: null as string | null,
 	shipping: {
