@@ -183,7 +183,7 @@ function rng(seed: number) {
  * 3. wraps the photo onto that surface — the back half re-uses the label un-mirrored so it reads correctly while spinning.
  */
 async function buildModel(url: string, maxAniso: number): Promise<Model | null> {
-  const img = await getCutout(url);
+  const img = await cutoutOnce(url);
   if (!img) return null;
   const scale = Math.min(1, MAX_PX / Math.max(img.width, img.height));
   const w = Math.max(1, Math.round(img.width * scale));
@@ -412,6 +412,27 @@ function finishModel(px: Uint8ClampedArray, w: number, h: number, bgMask: Uint8A
   return { front: makeHalf(false), back: makeHalf(true), tex, wet, radius, height: totalH, bodyY };
 }
 
+// one shared download + cut-out per photo, so an early preload is reused by the 3D build
+const cutoutCache = new Map<string, Promise<Pic | null>>();
+function cutoutOnce(url: string) {
+  let p = cutoutCache.get(url);
+  if (!p) {
+    p = getCutout(url).catch(() => null);
+    cutoutCache.set(url, p);
+  }
+  return p;
+}
+
+/**
+ * Starts downloading and cutting out the bottle photos as soon as the app boots, before the 3D canvas
+ * has mounted. Current flavor first, the other one right after. Cached copies resolve instantly.
+ */
+export function preloadBottle(first = 0) {
+  if (typeof window === 'undefined') return;
+  const other = first === 0 ? 1 : 0;
+  cutoutOnce(PHOTOS[first]).then(() => cutoutOnce(PHOTOS[other]));
+}
+
 // cache built models so revisiting a flavor never rebuilds them
 const modelCache = new Map<number, Promise<Model | null>>();
 function getModel(i: number, aniso: number) {
@@ -501,6 +522,31 @@ export function Bottle() {
   );
   const shadowTex = useMemo(() => makeShadowTexture(), []);
 
+  // lightweight icy placeholder shown only while the real bottle is still being built
+  const ghost = useRef<THREE.Mesh>(null);
+  const ghostFade = useRef(1);
+  const ghostGeo = useMemo(() => {
+    const pts = BOTTLE_PROFILE.map(([r, y]) => new THREE.Vector2(r * (MAX_DIAMETER / 2 / 0.66), y * (HEIGHT / 2.68)));
+    return new THREE.LatheGeometry(pts, 28);
+  }, []);
+  const ghostMat = useMemo(
+    () =>
+    new THREE.MeshBasicMaterial({
+      color: FLAVORS[0].accent,
+      wireframe: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    }),
+    []
+  );
+  useEffect(() => () => {
+    ghostGeo.dispose();
+    ghostMat.dispose();
+  }, [ghostGeo, ghostMat]);
+
   const bodyMat = useMemo(() => {
     const m = new THREE.MeshPhysicalMaterial({
       color: '#FFFFFF',
@@ -531,8 +577,8 @@ export function Bottle() {
     []
   );
 
-  // Defer the heavy photo work until the scene is up and the browser is idle (or the bulb is pulled),
-  // so it never competes with the initial page load.
+  // Photos are already downloading from app boot (preloadBottle); build the current flavor as soon as
+  // the scene exists, then the other flavor when the browser is idle.
   useEffect(() => {
     let alive = true;
     const aniso = gl.capabilities.getMaxAnisotropy();
@@ -547,10 +593,7 @@ export function Bottle() {
       setTimeout(cb, Math.min(timeout, 1200));
     };
     const first = useKlyrStore.getState().flavor;
-    idle(() => {
-      if (!alive) return;
-      load(first).then(() => idle(() => alive && load(first === 0 ? 1 : 0), 4000));
-    }, 1500);
+    load(first).then(() => idle(() => alive && load(first === 0 ? 1 : 0), 4000));
     return () => {
       alive = false;
     };
@@ -591,7 +634,15 @@ export function Bottle() {
     const f = floater.current;
     if (!g || !f) return;
     const dt = Math.min(dtRaw, 0.05);
-    g.visible = !!model && S.lit > 0.04;
+    g.visible = S.lit > 0.04;
+
+    // placeholder fades out the moment the real bottle is ready
+    ghostFade.current = THREE.MathUtils.damp(ghostFade.current, model ? 0 : 1, model ? 5 : 2, dt);
+    if (ghost.current) {
+      ghost.current.visible = ghostFade.current > 0.01;
+      ghostMat.color.copy(S.accent);
+      ghostMat.opacity = ghostFade.current * S.lit * (0.12 + 0.08 * Math.sin(S.time * 2.4));
+    }
 
     // bulb pulled before the idle preload started: kick the build immediately
     if (S.litOn && !litOn.current) {
@@ -644,6 +695,7 @@ export function Bottle() {
         <meshBasicMaterial data-ev-id="ev_a2334b531d" map={shadowTex} transparent depthWrite={false} opacity={0} />
       </mesh>
       <group data-ev-id="ev_c7740d8a58" ref={floater}>
+        <mesh data-ev-id="ev_bt_ghost" ref={ghost} geometry={ghostGeo} material={ghostMat} />
         {model &&
         <>
             <mesh data-ev-id="ev_3b986469c4" geometry={model.front} material={bodyMat} />

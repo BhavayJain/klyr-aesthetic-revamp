@@ -20,6 +20,7 @@ import { Overlay } from './ui/Overlay';
 import { Fallback } from './ui/Fallback';
 import { Chat } from './ui/Chat';
 import { InfoPanel } from './ui/InfoPanel';
+import { preloadBottle } from './three/Bottle';
 
 // Pixel budget: keeps 4K/5K monitors from overheating the GPU while every
 // laptop, tablet and phone still renders at its full ratio up to the hardware cap.
@@ -57,6 +58,8 @@ export function KlyrExperience() {
   const closeIngredient = () => navigate({ to: '/', resetScroll: false });
 
   useEffect(() => {
+    // start fetching the bottle photos right away, before the 3D canvas mounts
+    preloadBottle(useKlyrStore.getState().flavor);
     S.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
     S.coarse = coarse;
