@@ -21,6 +21,7 @@ import { Fallback } from './ui/Fallback';
 import { Chat } from './ui/Chat';
 import { InfoPanel } from './ui/InfoPanel';
 import { preloadBottle } from './three/Bottle';
+import { lightUp } from './bulb';
 
 // Pixel budget: keeps 4K/5K monitors from overheating the GPU while every
 // laptop, tablet and phone still renders at its full ratio up to the hardware cap.
@@ -49,6 +50,14 @@ export function KlyrExperience() {
   const overlaySlug = useKlyrStore((st) => st.overlaySlug);
   const lit = useKlyrStore((st) => st.lit);
   const infoPanel = useKlyrStore((st) => st.infoPanel);
+  const ready = useKlyrStore((st) => st.ready);
+
+  // no cord: once the loading screen has faded, the bulb blinks on by itself and the journey starts
+  useEffect(() => {
+    if (!ready || S.litOn) return;
+    const t = window.setTimeout(() => lightUp(false), 1300);
+    return () => window.clearTimeout(t);
+  }, [ready]);
   const [dprMax, setDprMax] = useState(1.75);
   const dprBase = useRef(1.75);
   const lenisRef = useRef<Lenis | null>(null);

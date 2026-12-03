@@ -4,7 +4,6 @@ import { useScramble } from '../useScramble';
 import { MANIFESTO, SOCIAL_LINKS, INGREDIENTS, FLAVORS } from '../data';
 import { S } from '../shared';
 import { sound } from '../sound';
-import { lightUp } from '../bulb';
 
 const PROMPTS = ['Scroll down to discover', '///', 'Click a drop to explore', '///', 'Scroll to loop back'];
 
@@ -34,7 +33,7 @@ export function HUD() {
   }, []);
 
   const dark = sceneIndex === 0 && !lit;
-  const prompt = useScramble(dark ? touch ? 'Pull down the cord to switch on the light' : 'Pull the cord to switch on the light' : (touch ? (PROMPTS[sceneIndex] || '').replace('Click', 'Tap').replace('Scroll', 'Swipe') : PROMPTS[sceneIndex] || ''));
+  const prompt = useScramble(dark ? '' : (touch ? (PROMPTS[sceneIndex] || '').replace('Click', 'Tap').replace('Scroll', 'Swipe') : PROMPTS[sceneIndex] || ''));
   const manifesto = useScramble(ready ? MANIFESTO : '');
   const counter = useScramble(sceneIndex === 2 ? `${String(ingredientIndex + 1).padStart(2, '0')} / 07` : '');
   const flavorName = FLAVORS[flavor].name;
@@ -85,13 +84,8 @@ export function HUD() {
 
 			<div data-ev-id="ev_71c9c0eddc" className={`${corner} bottom-0 left-0 max-w-[56vw] sm:max-w-none`}>
 				<div data-ev-id="ev_39ffba731b" className={`${small} mb-1.5`}>
-					{prompt} {sceneIndex === 0 && <span data-ev-id="ev_6da6fb4fbd" aria-hidden>↓</span>}
+					{prompt} {sceneIndex === 0 && !dark && <span data-ev-id="ev_6da6fb4fbd" aria-hidden>↓</span>}
 				</div>
-				{dark &&
-        <button data-ev-id="ev_7a1c3e5f90" type="button" className={`${btn} mb-1.5 block text-[var(--klyr-accent)]`} onClick={() => lightUp(true)}>
-						[ PULL THE CORD ]
-					</button>
-        }
 				{sceneIndex === 0 && lit && <div data-ev-id="ev_2cf7e40862" className={`${small} mb-1.5 text-white/45`}>Say hi to KLYRO, {touch ? 'tap' : 'click'} the robot to chat</div>}
 				<div data-ev-id="ev_f59816bdd8" className="my-2 h-px w-24 bg-gradient-to-r from-white/50 via-[var(--klyr-accent)] to-transparent" />
 				<button data-ev-id="ev_6f542ff516" type="button" className={`${btn} block`} onClick={toggleSound} aria-pressed={soundOn}>
